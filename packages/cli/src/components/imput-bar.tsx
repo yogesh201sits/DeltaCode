@@ -1,10 +1,20 @@
 import { StatusBar } from "./StatusBar";
 import { EmptyBorder } from "./border";
+import type { KeyBinding } from "@opentui/core";
 
 interface Props {
   onSubmit: (value: string) => void;
   disabled?: boolean;
 }
+
+
+export const TEXTAREA_KEY_BINDINGS: KeyBinding[] = [
+  { name: "return", action: "submit" },
+  { name: "enter", action: "submit" },
+  { name: "return", shift: true, action: "newline" },
+  { name: "enter", shift: true, action: "newline" },
+];
+
 
 export function InputBar({
   onSubmit,
@@ -33,6 +43,7 @@ export function InputBar({
         >
           <textarea
             focused={!disabled}
+            keyBindings={TEXTAREA_KEY_BINDINGS}
             placeholder="Ask anything... Fix a bug in the database"
           />
 
