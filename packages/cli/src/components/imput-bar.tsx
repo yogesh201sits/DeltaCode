@@ -1,4 +1,5 @@
 import { StatusBar } from "./StatusBar";
+import { EmptyBorder } from "./border";
 
 interface Props {
   onSubmit: (value: string) => void;
@@ -11,22 +12,32 @@ export function InputBar({
 }: Props) {
   return (
     <box width="100%" alignItems="center">
-      {/* Left border */}
-      <box width={1} backgroundColor="#3A3A4A" />
       <box
-        position="relative"
-        justifyContent="center"
-        paddingX={2}
-        paddingY={1}
-        backgroundColor="#1A1A24"
+        border={["left"]}
+        customBorderChars={{
+          ...EmptyBorder,
+          vertical: "┃",
+          bottomLeft: "╹",
+        }}
+        borderColor={"cyan"}
         width="100%"
-        gap={1}
       >
-      <textarea
-        focused={!disabled}
-        placeholder={ "Ask anything... Fix a bug in the database" }
-        />
-        <StatusBar/>
+        <box
+          position="relative"
+          justifyContent="center"
+          paddingX={2}
+          paddingY={1}
+          backgroundColor="#1A1A24"
+          width="100%"
+          gap={1}
+        >
+          <textarea
+            focused={!disabled}
+            placeholder="Ask anything... Fix a bug in the database"
+          />
+
+          <StatusBar />
+        </box>
       </box>
     </box>
   );
