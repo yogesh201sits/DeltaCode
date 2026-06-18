@@ -1,6 +1,7 @@
 {
   "name": "nightcode",
   "version": "1.0.0",
+  "_comment": "Root monorepo workspace. packages/cli depends on @nightcode/shared and may also use other workspace packages.",
   "workspaces": ["packages/*"],
    "scripts": {
     "dev:cli": "bun run --watch packages/cli/src/index.tsx",

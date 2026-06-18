@@ -1,0 +1,13 @@
+{
+  "name": "@nightcode/shared",
+  "_comment": "Shared package for reusable types, mode constants, Zod schemas, and tool contract definitions used by @nightcode/cli.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "ai": "^6.0.184",
+    "zod": "^4.3.6"
+  }
+}
