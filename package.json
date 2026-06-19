@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "_comment": "Root monorepo workspace. packages/cli depends on @deltacode/shared and may also use other workspace packages.",
   "workspaces": ["packages/*"],
+  "dependencies": {
+    "@prisma/client": "^7.8.0"
+  },
    "scripts": {
     "dev:cli": "bun run --watch packages/cli/src/index.tsx",
     "dev:server": "bun run --hot packages/server/src/index.ts"

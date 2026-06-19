@@ -1,124 +1,90 @@
 import { Hono } from "hono";
+// import { HTTPException } from "hono/http-exception";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
+import { db } from "@deltacode/database/client";
+import { Role, Mode, MessageStatus } from "@deltacode/database/enums";
 import { findSupportedChatModel } from "@deltacode/shared";
 
 const createSessionSchema = z.object({
   title: z.string(),
   cwd: z.string().optional(),
-
   initialMessage: z
     .object({
-      role: z.string(),
+      role: z.enum(Role),
       content: z.string(),
-      mode: z.string(),
-      model: z
-        .string()
-        .refine(
-          (id) => !!findSupportedChatModel(id),
-          "Unsupported model"
-        ),
+      mode: z.enum(Mode),
+      model: z.string()
+        .refine((id) => !!findSupportedChatModel(id), "Unsupported model"),
     })
     .optional(),
 });
 
 const createSessionValidator = zValidator(
-  "json",
-  createSessionSchema,
-  (result, c) => {
-    if (!result.success) {
-      return c.json(
-        {
-          error: "Invalid request body",
-          details: result.error,
-        },
-        400
-      );
-    }
+  "json", createSessionSchema, (result, c) => {
+  if (!result.success) {
+    return c.json({ error: "Invalid request body" }, 400);
   }
-);
-
-
-// Mock database
-const sessions: any[] = [
-  {
-    id: "1",
-    title: "First Mock Session",
-    cwd: "/home/user/project",
-    userId: "mock-user",
-    messages: [],
-    createdAt: new Date(),
-  },
-];
-
+});
 
 const app = new Hono()
-
-
-// Get all sessions
-.get("/", async (c) => {
-  return c.json(sessions);
-})
-
-
-// Get session by id
-.get("/:id", async (c) => {
-  const id = c.req.param("id");
-
-  const session = sessions.find(
-    (session) => session.id === id
-  );
-
-  if (!session) {
-    return c.json(
-      {
-        error: "Session not found",
+  .get("/", async (c) => {
+    const sessions = await db.session.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        createdAt: true,
       },
-      404
-    );
-  }
+    });
 
-  return c.json(session);
-})
+    return c.json(sessions);
+  })
+  .get("/:id", async (c) => {
+    // MOCK: Uncomment to simulate slow session loading
+    // await new Promise((r) => setTimeout(r, 5000))
 
+    // MOCK: Uncomment to simulate session loading error
+    // throw new HTTPException(
+    //   500, 
+    //   { message: "Mock error: session loading failed" }
+    // )
 
-// Create session
-.post("/", createSessionValidator, async (c) => {
+    const id = c.req.param("id");
+    
+    const session = await db.session.findUnique({
+      where: { id },
+      include: {
+        messages: { orderBy: { createdAt: "asc" } },
+      },
+    });
 
-  const { initialMessage, ...data } =
-    c.req.valid("json");
+    if (!session) {
+      return c.json({ error: "Session not found" }, 404);
+    }
 
+    return c.json(session);
+  })
+  .post("/", createSessionValidator, async (c) => {
+    const { initialMessage, ...data } = c.req.valid("json");
 
-  const newSession = {
-    id: crypto.randomUUID(),
-
-    ...data,
-
-    userId: "mock-user",
-
-    messages: initialMessage
-      ? [
-          {
-            id: crypto.randomUUID(),
-            ...initialMessage,
-            status: "COMPLETE",
-            createdAt: new Date(),
+    const session = await db.session.create({
+      data: {
+        ...data,
+        userId: "mock-user",
+        ...(initialMessage && {
+          messages: {
+            create: {
+              ...initialMessage,
+              status: MessageStatus.COMPLETE,
+            },
           },
-        ]
-      : [],
+        })
+      },
+      include: { messages: true },
+    });
 
-    createdAt: new Date(),
-  };
-
-
-  // save in mock db
-  sessions.push(newSession);
-
-
-  return c.json(
-    newSession,
-    201
-  );
-})
+    return c.json(session, 201);
+  });
 
 export default app;

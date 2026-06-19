@@ -17,6 +17,8 @@
     "paths": {
       "@deltacode/shared": ["packages/shared/src/index.ts"],
       "@deltacode/shared/*": ["packages/shared/src/*"],
+      "@deltacode/database": ["packages/database/src/index.ts"],
+      "@deltacode/database/*": ["packages/database/src/*"],
       "@deltacode/server": ["packages/server/src/index.ts"],
       "@deltacode/server/*": ["packages/server/src/*"]
     },
