@@ -16,7 +16,9 @@
     "baseUrl": ".",
     "paths": {
       "@deltacode/shared": ["packages/shared/src/index.ts"],
-      "@deltacode/shared/*": ["packages/shared/src/*"]
+      "@deltacode/shared/*": ["packages/shared/src/*"],
+      "@deltacode/server": ["packages/server/src/index.ts"],
+      "@deltacode/server/*": ["packages/server/src/*"]
     },
 
     // Best practices
