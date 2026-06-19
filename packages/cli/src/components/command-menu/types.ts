@@ -1,6 +1,6 @@
 import type { DialogContextValue } from "../../providers/dialog";
 import type { ToastContextValue } from "../../providers/toast";
-import type { ModeType, SupportedChatModelId } from "@nightcode/shared";
+import type { ModeType, SupportedChatModelId } from "@deltacode/shared";
 
 export type CommandContext = {
   exit: () => void;
@@ -18,3 +18,4 @@ export type Command = {
   value: string;
   action?: (ctx: CommandContext) => void | Promise<void>;
 };
+

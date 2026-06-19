@@ -5,7 +5,7 @@ import {
   Mode,
   type ModeType,
   type SupportedChatModelId,
-} from "@nightcode/shared";
+} from "@deltacode/shared";
 
 type PromptConfigContextValue = {
   mode: ModeType;
@@ -50,3 +50,4 @@ export function PromptConfigProvider({ children }: PromptConfigProviderProps) {
     </PromptConfigContext.Provider>
   );
 };
+

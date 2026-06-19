@@ -1,6 +1,6 @@
 {
-  "name": "@nightcode/shared",
-  "_comment": "Shared package for reusable types, mode constants, Zod schemas, and tool contract definitions used by @nightcode/cli.",
+  "name": "@deltacode/shared",
+  "_comment": "Shared package for reusable types, mode constants, Zod schemas, and tool contract definitions used by @deltacode/cli.",
   "type": "module",
   "private": true,
   "exports": {
@@ -11,3 +11,4 @@
     "zod": "^4.3.6"
   }
 }
+

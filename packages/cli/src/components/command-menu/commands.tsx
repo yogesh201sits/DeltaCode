@@ -1,4 +1,4 @@
-import { SUPPORTED_CHAT_MODELS } from "@nightcode/shared";
+import { SUPPORTED_CHAT_MODELS } from "@deltacode/shared";
 import { 
   AgentsDialogContent,
   ModelsDialogContent,
@@ -145,3 +145,4 @@ export const COMMANDS: Command[] = [
     },
   },
 ];
+

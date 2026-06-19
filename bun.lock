@@ -6,13 +6,13 @@
       "name": "nightcode",
     },
     "packages/cli": {
-      "name": "@nightcode/cli",
+      "name": "@deltacode/cli",
       "bin": {
         "nightcode": "./bin/nightcode",
       },
       "dependencies": {
         "@ai-sdk/react": "^3.0.186",
-        "@nightcode/shared": "workspace:*",
+        "@deltacode/shared": "workspace:*",
         "@opentui/core": "^0.1.97",
         "@opentui/react": "^0.1.97",
         "ai": "^6.0.184",
@@ -35,7 +35,7 @@
       },
     },
     "packages/shared": {
-      "name": "@nightcode/shared",
+      "name": "@deltacode/shared",
       "dependencies": {
         "ai": "^6.0.184",
         "zod": "^4.3.6",
@@ -109,9 +109,9 @@
 
     "@jimp/utils": ["@jimp/utils@1.6.0", "", { "dependencies": { "@jimp/types": "1.6.0", "tinycolor2": "^1.6.0" } }, "sha512-gqFTGEosKbOkYF/WFj26jMHOI5OH2jeP1MmC/zbK6BF6VJBf8rIC5898dPfSzZEbSA0wbbV5slbntWVc5PKLFA=="],
 
-    "@nightcode/cli": ["@nightcode/cli@workspace:packages/cli"],
+    "@deltacode/cli": ["@deltacode/cli@workspace:packages/cli"],
 
-    "@nightcode/shared": ["@nightcode/shared@workspace:packages/shared"],
+    "@deltacode/shared": ["@deltacode/shared@workspace:packages/shared"],
 
     "@opentelemetry/api": ["@opentelemetry/api@1.9.1", "", {}, "sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q=="],
 
@@ -374,3 +374,4 @@
     "react-devtools-core/ws": ["ws@7.5.11", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": "^5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-zS54Oen9bITtp7kp2XM3AydrCIq1D+HwJOuH+c+e4LfpL/lotP5osijd+UoMnxwAam1GN8R4KtLAyIrIcBNpiA=="],
   }
 }
+

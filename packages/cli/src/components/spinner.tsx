@@ -1,5 +1,5 @@
 import "opentui-spinner/react";
-import { Mode, type ModeType } from "@nightcode/shared";
+import { Mode, type ModeType } from "@deltacode/shared";
 import { useTheme } from "../providers/theme";
 
 type Props = {
@@ -12,3 +12,4 @@ export function Spinner({ mode = Mode.BUILD }: Props) {
 
   return <spinner name="aesthetic" color={activeColor} />;
 };
+

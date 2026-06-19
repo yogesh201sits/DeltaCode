@@ -1,5 +1,5 @@
 import { hc } from "hono/client";
-import type { AppType } from "@nightcode/server";
+import type { AppType } from "@deltacode/server";
 import { clearAuth, getAuth } from "./auth";
 
 export const apiClient = hc<AppType>(
@@ -25,3 +25,4 @@ export const apiClient = hc<AppType>(
     }
   }
 );
+

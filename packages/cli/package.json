@@ -1,6 +1,6 @@
 {
-  "name": "@nightcode/cli",
-  "_comment": "CLI package depends on @nightcode/shared for shared constants, schemas, and AI tool contracts.",
+  "name": "@deltacode/cli",
+  "_comment": "CLI package depends on @deltacode/shared for shared constants, schemas, and AI tool contracts.",
   "module": "src/index.tsx",
   "type": "module",
   "private": true,
@@ -20,7 +20,7 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@nightcode/shared": "workspace:*",
+    "@deltacode/shared": "workspace:*",
     "@ai-sdk/react": "^3.0.186",
     "@opentui/core": "^0.1.97",
     "@opentui/react": "^0.1.97",

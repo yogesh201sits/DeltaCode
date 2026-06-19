@@ -12,6 +12,12 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@deltacode/shared": ["packages/shared/src/index.ts"],
+      "@deltacode/shared/*": ["packages/shared/src/*"]
+    },
 
     // Best practices
     "strict": true,

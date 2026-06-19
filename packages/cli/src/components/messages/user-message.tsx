@@ -1,4 +1,4 @@
-import { Mode, type ModeType } from "@nightcode/shared";
+import { Mode, type ModeType } from "@deltacode/shared";
 import { EmptyBorder } from "../border";
 import { useTheme } from "../../providers/theme";
 
@@ -34,3 +34,4 @@ export function UserMessage({ message, mode }: Props) {
     </box>
   );
 };
+
