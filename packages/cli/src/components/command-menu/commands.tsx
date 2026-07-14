@@ -78,7 +78,7 @@ export const COMMANDS: Command[] = [
       ctx.toast.show({ message: "Opening browser to sign in..." });
 
       try {
-        await performLogin();
+        // await performLogin();
         ctx.toast.show({ variant: "success", message: "Signed in" });
       } catch (error) {
         const message = error instanceof Error 

@@ -85,3 +85,39 @@ export function getToolContracts(mode: ModeType) {
     ? readOnlyToolContracts 
     : buildToolContracts;
 };
+
+export const toolCallArgsSchema = z.record(z.string(), z.json());
+
+
+export const chatStreamEventSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("text-delta"),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal("reasoning-delta"),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal("tool-call"),
+    toolCallId: z.string(),
+    toolName: z.string(),
+    args: toolCallArgsSchema,
+  }),
+  z.object({
+    type: z.literal("tool-result"),
+    toolCallId: z.string(),
+    result: z.string(),
+  }),
+  z.object({
+    type: z.literal("done"),
+    messageId: z.string(),
+    durationMs: z.number(),
+  }),
+  z.object({
+    type: z.literal("error"),
+    message: z.string(),
+  }),
+]);
+
+export type ChatStreamEvent = z.infer<typeof chatStreamEventSchema>;

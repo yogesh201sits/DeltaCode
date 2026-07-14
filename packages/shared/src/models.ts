@@ -1,3 +1,4 @@
+import { z } from "zod";
 export type ModelPricing = {
   inputUsdPerMillionTokens: number;
   outputUsdPerMillionTokens: number;
