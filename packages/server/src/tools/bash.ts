@@ -12,16 +12,18 @@ export function createBashTool(cwd: string) {
       command: z.string().describe("The shell command to execute"),
       timeout: z
         .number()
-        .describe("Timeout in milliseconds (default: 30000)")
-        .default(DEFAULT_TIMEOUT),
+        .default(DEFAULT_TIMEOUT)
+        .describe("Timeout in milliseconds"),
     }),
     execute: async ({ command, timeout }) => {
       try {
-        const proc = Bun.spawn(["bash", "-c", command], {
+        const proc = Bun.spawn(["cmd.exe", "/c", command], {
           cwd,
           stdout: "pipe",
           stderr: "pipe",
-          env: { ...process.env, TERM: "dumb" },
+          env: {
+            ...process.env,
+          },
         });
 
         const timer = setTimeout(() => {
@@ -38,7 +40,8 @@ export function createBashTool(cwd: string) {
 
         const truncate = (s: string) =>
           s.length > MAX_OUTPUT
-            ? s.slice(0, MAX_OUTPUT) + `\n... (truncated, ${s.length} total chars)`
+            ? s.slice(0, MAX_OUTPUT) +
+              `\n... (truncated, ${s.length} total chars)`
             : s;
 
         return {
@@ -48,8 +51,11 @@ export function createBashTool(cwd: string) {
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return { error: `Failed to execute command: ${message}` };
+
+        return {
+          error: `Failed to execute command: ${message}`,
+        };
       }
     },
   });
-};
+}
