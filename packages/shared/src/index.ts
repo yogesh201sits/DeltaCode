@@ -17,4 +17,7 @@ export {
   type ChatStreamEvent,
   type ToolContracts,
   type ModeType,
+  type MessagePart,
+  toolCallArgsSchema,
+  messagePartSchema
 } from "./schemas";

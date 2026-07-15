@@ -5,7 +5,10 @@ import { z } from "zod";
 import { streamText as aiStreamText } from "ai";
 import { db } from "@deltacode/database/client";
 import { Mode, MessageStatus } from "@deltacode/database/enums";
-import { type ChatStreamEvent } from "@deltacode/shared";
+import type { Prisma } from "@deltacode/database";
+import { type ChatStreamEvent,toolCallArgsSchema,messagePartSchema} from "@deltacode/shared";
+import type { MessagePart} from '@deltacode/shared'
+
 import { isSupportedChatModel, resolveChatModel } from "../lib/models";
 
 const submitSchema = z.object({
