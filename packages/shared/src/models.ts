@@ -22,6 +22,14 @@ export const SUPPORTED_CHAT_MODELS = [
     },
   },
   {
+    id: "openai/gpt-oss-120b",
+    provider: "groq",
+    pricing: {
+      inputUsdPerMillionTokens: 0.59,
+      outputUsdPerMillionTokens: 0.79,
+    },
+  },
+  {
     id: "llama-3.1-8b-instant",
     provider: "groq",
     pricing: {

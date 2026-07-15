@@ -296,7 +296,7 @@ const app = new Hono()
             await streamAIResponse(stream, {
               sessionId,
               model: resumableMessage.model,
-              cwd:session.cwd,
+              cwd: session.cwd ?? process.cwd(),
               history,
               mode: resumableMessage.mode,
               abortController,
@@ -365,7 +365,7 @@ const app = new Hono()
 
         await streamAIResponse(stream, {
           sessionId,
-          cwd:session.cwd,
+          cwd: session.cwd ?? process.cwd(),
           model: data.model,
           history,
           mode: data.mode,
