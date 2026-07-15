@@ -44,6 +44,12 @@ export function NewSession() {
         const res = await apiClient.sessions.$post({
           json: {
             title: state.message.slice(0, 100),
+            initialMessage: {
+              role: "USER",
+              content: state.message,
+              mode: state.mode,
+              model: state.model,
+            },
           },
         });
 

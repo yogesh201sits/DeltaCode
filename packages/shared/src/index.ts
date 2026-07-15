@@ -11,8 +11,10 @@ export {
 export {
   Mode,
   modeSchema,
+  chatStreamEventSchema,
   toolInputSchemas,
   getToolContracts,
+  type ChatStreamEvent,
   type ToolContracts,
   type ModeType,
 } from "./schemas";

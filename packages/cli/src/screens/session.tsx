@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import { useKeyboard } from "@opentui/react";
-import { type ModeType, type SupportedChatModelId } from "@deltacode/shared";
+import prettyMs from "pretty-ms";
+import { DEFAULT_CHAT_MODEL_ID, type SupportedChatModelId } from "@deltacode/shared";
 import type { InferResponseType } from "hono/client";
 import { SessionShell } from "../components/session-shell";
 import { 
@@ -12,24 +13,46 @@ import {
 } from "../components/messages";
 import { useToast } from "../providers/toast";
 import { useChat } from "../hooks/use-chat";
-import { usePromptConfig } from "../providers/prompt-config";
-import type { Message } from "../hooks/use-chat";
+import type { Message, ClientMessagePart } from "../hooks/use-chat";
 import { apiClient } from "../lib/api-client";
 import { getErrorMessage } from "../lib/http-errors";
+import { MessageStatus } from "@deltacode/database/enums";
 import { useKeyboardLayer } from "../providers/keyboard-layer";
 
 type SessionData = InferResponseType<(typeof apiClient.sessions)[":id"]["$get"], 200>;
 
 const sessionLocationSchema = z.object({
   session: z.custom<SessionData>((val) => val != null && typeof val === "object" && "id" in val),
-  initialPrompt: z
-    .object({
-      message: z.string(),
-      mode: z.custom<ModeType>(),
-      model: z.custom<SupportedChatModelId>(),
-    })
-    .optional(),
 });
+
+function mapDbMessages(dbMessages: SessionData["messages"]): Message[] {
+  return dbMessages.map((m): Message => {
+    if (m.role === "ERROR") {
+      return { id: m.id, role: "error", content: m.content };
+    }
+
+    if (m.role === "USER") {
+      return {
+        id: m.id,
+        role: "user",
+        content: m.content,
+        mode: m.mode,
+        model: m.model as SupportedChatModelId,
+      };
+    }
+
+    return {
+      id: m.id,
+      role: "assistant",
+      content: m.content,
+      model: m.model as SupportedChatModelId,
+      mode: m.mode,
+      parts: [{ type: "text", text: m.content }],
+      ...(m.duration != null ? { duration: prettyMs(m.duration * 1000) } : {}),
+      interrupted: m.status === MessageStatus.INTERRUPTED,
+    };
+  });
+};
 
 function ChatMessage(
   { msg }: {
@@ -37,76 +60,62 @@ function ChatMessage(
   }
 ) {
   if (msg.role === "user") {
-    const text = msg.parts
-      .filter((p) => p.type === "text")
-      .map((p) => p.text)
-      .join("");
+    return <UserMessage message={msg.content} mode={msg.mode}/>;
+  }
 
-    return <UserMessage message={text} mode={msg.metadata?.mode ?? "BUILD"} />;
+  if (msg.role === "error") {
+    return <ErrorMessage message={msg.content} />;
   }
 
   return (
     <BotMessage
       parts={msg.parts}
-      model={msg.metadata?.model ?? "unknown"}
-      mode={msg.metadata?.mode ?? "BUILD"}
-      durationMs={msg.metadata?.durationMs}
+      model={msg.model}
+      mode={msg.mode}
+      duration={msg.duration}
       streaming={false}
+      interrupted={msg.interrupted}
     />
   );
 };
 
-function SessionChat({ 
-  session,
-  initialPrompt,
-}: { 
-  session: SessionData,
-  initialPrompt?: { message: string; mode: ModeType; model: SupportedChatModelId };
-}) {
-  const [initialMessages] = useState(() => session.messages as unknown as Message[]);
-  const { mode, model } = usePromptConfig();
+function SessionChat({ session }: { session: SessionData }) {
+  const [initialMessages] = useState(() => mapDbMessages(session.messages));
   const { isTopLayer } = useKeyboardLayer();
-  const { messages, status, submit, abort, interrupt, error } = useChat(
-    session.id,
-    initialMessages
-  );
-  const hasSubmittedInitialPromptRef = useRef(false);
+  const { messages, streaming, submit, abort, interrupt } = useChat(session.id, initialMessages);
 
   // Stop the pending reply when the user leaves this session.
   useEffect(() => {
-    return () => {
-      void abort();
-    };
+    return () => abort();
   }, [abort]);
 
   // Let the user cancel a reply even before the first streamed chunk arrives.
   useKeyboard((key) => {
-    if (key.name === "escape" && isTopLayer("base") && status === "streaming") {
+    if (key.name === "escape" && isTopLayer("base") && streaming.status === "streaming") {
       key.preventDefault();
       interrupt();
     }
   });
 
-  useEffect(() => {
-    if (!initialPrompt || hasSubmittedInitialPromptRef.current) return;
-    hasSubmittedInitialPromptRef.current = true;
-    void submit({
-      userText: initialPrompt.message,
-      mode: initialPrompt.mode,
-      model: initialPrompt.model,
-    });
-  }, [initialPrompt, submit]);
-
   return (
     <SessionShell
-      onSubmit={(text) => submit({ userText: text, mode, model })}
-      loading={status === "submitted" || status === "streaming"}
-      interruptible={status === "submitted" || status === "streaming"}
+      onSubmit={(text) =>
+        submit({ userText: text, mode: "BUILD", model: DEFAULT_CHAT_MODEL_ID })
+      }
+      loading={streaming.status === "streaming"}
+      interruptible={streaming.status === "streaming"}
     >
       {messages.map((msg) => (
         <ChatMessage key={msg.id} msg={msg} />
       ))}
-      {error && <ErrorMessage message={error.message} />}
+      {streaming.status === "streaming" && streaming.parts.length > 0 && (
+        <BotMessage
+          parts={streaming.parts}
+          model={streaming.model}
+          mode={streaming.mode}
+          streaming
+        />
+      )}
     </SessionShell>
   );
 }
@@ -119,14 +128,14 @@ export function Session() {
 
   const prefetched = useMemo(() => {
     const parsed = sessionLocationSchema.safeParse(location.state);
-    return parsed.success ? parsed.data : null;
+    return parsed.success ? parsed.data.session : null;
   }, [location.state]);
 
-  const [session, setSession] = useState<SessionData | null>(prefetched?.session ?? null);
+  const [session, setSession] = useState<SessionData | null>(prefetched);
 
   useEffect(() => {
     // Skip fetch if session was passed via location state
-    if (prefetched?.session) return;
+    if (prefetched) return;
 
     setSession(null);
 
@@ -162,12 +171,5 @@ export function Session() {
     return <SessionShell onSubmit={() => {}} inputDisabled loading />;
   }
 
-  return (
-    <SessionChat 
-      key={session.id} 
-      session={session} 
-      initialPrompt={prefetched?.initialPrompt}
-    />
-  );
+  return <SessionChat key={session.id} session={session} />
 };
-

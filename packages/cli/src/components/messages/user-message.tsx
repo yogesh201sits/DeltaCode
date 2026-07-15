@@ -1,10 +1,10 @@
-import { Mode, type ModeType } from "@deltacode/shared";
+import { Mode } from "@deltacode/database/enums";
 import { EmptyBorder } from "../border";
 import { useTheme } from "../../providers/theme";
 
 type Props = {
   message: string;
-  mode: ModeType;
+  mode: Mode;
 };
 
 export function UserMessage({ message, mode }: Props) {
@@ -14,7 +14,8 @@ export function UserMessage({ message, mode }: Props) {
     <box width="100%" alignItems="center">
       <box
         border={["left"]}
-        borderColor={mode === Mode.PLAN ? colors.planMode : colors.primary}        width="100%"
+        borderColor={mode === Mode.PLAN ? colors.planMode : colors.primary}
+        width="100%"
         customBorderChars={{
           ...EmptyBorder,
           vertical: "┃",
