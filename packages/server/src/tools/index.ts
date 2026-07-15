@@ -6,6 +6,7 @@ import { createEditFileTool } from "./edit-file";
 import { createGrepTool } from "./grep";
 import { createGlobTool } from "./glob";
 import { createBashTool } from "./bash";
+import { createWebSearchTool } from "./web-search";
 
 export function createTools(cwd: string, mode: Mode) {
   const readOnlyTools = {
@@ -13,6 +14,7 @@ export function createTools(cwd: string, mode: Mode) {
     listDirectory: createListDirectoryTool(cwd),
     grep: createGrepTool(cwd),
     glob: createGlobTool(cwd),
+    web_search:createWebSearchTool()
   };
 
   if (mode === "PLAN") {
