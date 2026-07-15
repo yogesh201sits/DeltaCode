@@ -71,6 +71,7 @@ const app = new Hono()
     const session = await db.session.create({
       data: {
         ...data,
+        cwd: data.cwd ?? process.cwd(),
         userId: "mock-user",
         ...(initialMessage && {
           messages: {

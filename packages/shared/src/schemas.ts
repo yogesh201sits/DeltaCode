@@ -10,6 +10,7 @@ export const modeSchema = z.enum([Mode.BUILD, Mode.PLAN]);
 
 export type ModeType = (typeof Mode)[keyof typeof Mode];
 
+
 export const toolInputSchemas = {
   readFile: z.object({
     path: z.string().describe("Relative path to the file to read"),
@@ -87,6 +88,28 @@ export function getToolContracts(mode: ModeType) {
 };
 
 export const toolCallArgsSchema = z.record(z.string(), z.json());
+
+export const messagePartSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("reasoning"),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal("tool-call"),
+    id: z.string(),
+    name: z.string(),
+    args: toolCallArgsSchema,
+    result: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal("text"),
+    text: z.string(),
+  }),
+]);
+
+export const messagePartsSchema = z.array(messagePartSchema);
+
+export type MessagePart = z.infer<typeof messagePartSchema>;
 
 
 export const chatStreamEventSchema = z.discriminatedUnion("type", [
