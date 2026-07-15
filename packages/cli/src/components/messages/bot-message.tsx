@@ -1,6 +1,6 @@
 import { EmptyBorder } from "../border";
 import { useTheme } from "../../providers/theme";
-import type { ClientMessagePart } from "../../hooks/use-chat";
+import type { ClientMessagePart,ClientToolCallPart } from "../../hooks/use-chat";
 import { Mode } from "@deltacode/database/enums";
 import { TextAttributes } from "@opentui/core";
 
@@ -12,6 +12,42 @@ type Props = {
   streaming?: boolean;
   interrupted?: boolean;
 };
+
+function formatToolName(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/^./, (c) => c.toUpperCase());
+};
+
+function formatToolArgs(tc: ClientToolCallPart): string {
+  return Object.values(tc.args).map(String).join(" ");
+};
+
+type PartGroup = {
+  type: ClientMessagePart["type"];
+  parts: ClientMessagePart[];
+  key: string;
+};
+
+function groupConsecutiveParts(parts: ClientMessagePart[]): PartGroup[] {
+  const groups: PartGroup[] = [];
+
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i]!;
+    const lastGroup = groups[groups.length - 1];
+
+     if (lastGroup && lastGroup.type === part.type) {
+      lastGroup.parts.push(part);
+     } else {
+      const key = 
+        part.type === "tool-call" ? `group-tc-${part.id}` : `group-${part.type}-${i}`;
+      groups.push({ type: part.type, parts: [part], key });
+     }
+  }
+
+  return groups;
+};
+
 
 export function BotMessage({ 
   parts,

@@ -208,6 +208,27 @@ export function useChat(
           emitParts(activeStream.requestId, parts);
           break;
         }
+        case "tool-call":
+          parts.push({
+            type: "tool-call",
+            id: event.toolCallId,
+            name: event.toolName,
+            args: event.args,
+            status: "calling",
+          });
+          emitParts(activeStream.requestId, parts);
+          break;
+        case "tool-result": {
+          const tc = parts.find(
+            (p): p is ClientToolCallPart => p.type === "tool-call" && p.id === event.toolCallId,
+          );
+          if (tc) {
+            tc.result = event.result;
+            tc.status = "done";
+          }
+          emitParts(activeStream.requestId, parts);
+          break;
+        }
         case "text-delta": {
           const last = parts[parts.length - 1];
           if (last && last.type === "text") {
