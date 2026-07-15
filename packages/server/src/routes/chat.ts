@@ -6,7 +6,7 @@ import { streamText as aiStreamText } from "ai";
 import { db } from "@deltacode/database/client";
 import { Mode, MessageStatus } from "@deltacode/database/enums";
 import type { Prisma } from "@deltacode/database";
-import { type ChatStreamEvent,toolCallArgsSchema,messagePartSchema} from "@deltacode/shared";
+import { type ChatStreamEvent,toolCallArgsSchema,messagePartSchema,messagePartsSchema} from "@deltacode/shared";
 import type { MessagePart} from '@deltacode/shared'
 
 import { isSupportedChatModel, resolveChatModel } from "../lib/models";
@@ -70,13 +70,21 @@ async function streamAIResponse(
 ) {
   const { sessionId, model, history, mode, abortController } = params;
   const startTime = Date.now();
+  const parts:MessagePart[] = [];
   const resolvedModel = resolveChatModel(model);
-  let fullText = "";
 
   const persistInterruptedMessage = async () => {
-    if (fullText.length === 0) return;
+    const fullText = parts
+    .filter((p)=>p.type=='text')
+    .map((p)=>p.text)
+    .join("");
+
+    if(fullText.length==0&&parts.length==0)return;
 
     const elapsedMs = Date.now() - startTime;
+    const validatedParts: Prisma.InputJsonValue | undefined =
+      parts.length > 0 ? messagePartsSchema.parse(parts) : undefined;
+
 
     await db.message.create({
       data: {
@@ -85,6 +93,7 @@ async function streamAIResponse(
         status: MessageStatus.INTERRUPTED,
         model,
         content: fullText,
+        parts:validatedParts,
         mode,
         duration: Math.round(elapsedMs / 1000),
       },
@@ -96,15 +105,55 @@ async function streamAIResponse(
       model: resolvedModel.model,
       messages: history,
       abortSignal: abortController.signal,
+      providerOptions:resolvedModel.providerOptions
     });
 
     for await (const part of result.fullStream) {
       if (stream.aborted) break;
-
+      
+      if (part.type === "reasoning-delta") {
+        const last = parts[parts.length - 1];
+        if (last && last.type === "reasoning") {
+          last.text += part.text;
+        } else {
+          parts.push({ type: "reasoning", text: part.text });
+        }
+        const event: ChatStreamEvent = { type: "reasoning-delta", text: part.text };
+        await stream.writeSSE({ 
+          event: "reasoning-delta",
+          data: JSON.stringify(event)
+        });
+      }
+      
       if (part.type === "text-delta") {
-        fullText += part.text;
+        const last = parts[parts.length - 1];
+        if (last && last.type === "text") {
+          last.text += part.text;
+        } else {
+          parts.push({ type: "text", text: part.text });
+        }
+
         const event: ChatStreamEvent = { type: "text-delta", text: part.text };
         await stream.writeSSE({ event: "text-delta", data: JSON.stringify(event) });
+      }
+
+       if (part.type === "tool-call") {
+        const args = toolCallArgsSchema.parse(part.input);
+
+        parts.push({
+          type: "tool-call",
+          id: part.toolCallId,
+          name: part.toolName,
+          args,
+        });
+
+        const event: ChatStreamEvent = {
+          type: "tool-call",
+          toolCallId: part.toolCallId,
+          toolName: part.toolName,
+          args,
+        };
+        await stream.writeSSE({ event: "tool-call", data: JSON.stringify(event) });
       }
 
       if (part.type === "error") {

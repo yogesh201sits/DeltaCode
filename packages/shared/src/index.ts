@@ -19,5 +19,6 @@ export {
   type ModeType,
   type MessagePart,
   toolCallArgsSchema,
-  messagePartSchema
+  messagePartSchema,
+  messagePartsSchema,
 } from "./schemas";
