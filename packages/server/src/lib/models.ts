@@ -6,6 +6,7 @@ import {
   type SupportedProvider,
 } from "@deltacode/shared";
 import type { ProviderOptions } from "@ai-sdk/provider-utils";
+import type { GroqProviderOptions } from "@ai-sdk/groq";
 import type { LanguageModel } from "ai";
 
 type GroqModelId = Extract<SupportedChatModel, { provider: "groq" }>["id"];
@@ -40,6 +41,7 @@ function resolveGroqModel(modelId: GroqModelId): ResolvedModel {
     model: groq(modelId),
     provider: "groq",
     modelId,
+    providerOptions:GROQ_PROVIDER_OPTIONS[modelId]
   };
 }
 

@@ -10,7 +10,19 @@ import {
   type SupportedChatModelId
 } from "@deltacode/shared";
 
-export type ClientMessagePart = { type: "text"; text: string };
+export type ClientMessagePart =
+  | { type: "reasoning"; text: string }
+  | ClientToolCallPart
+  | { type: "text"; text: string };
+export type ClientToolCallPart = {
+  type: "tool-call";
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+  result?: string;
+  status: "calling" | "done";
+};
+
 
 export type Message =
   | { 
@@ -186,6 +198,16 @@ export function useChat(
       }
 
       switch (event.type) {
+        case "reasoning-delta": {
+          const last = parts[parts.length - 1];
+          if (last && last.type === "reasoning") {
+            last.text += event.text;
+          } else {
+            parts.push({ type: "reasoning", text: event.text });
+          }
+          emitParts(activeStream.requestId, parts);
+          break;
+        }
         case "text-delta": {
           const last = parts[parts.length - 1];
           if (last && last.type === "text") {
