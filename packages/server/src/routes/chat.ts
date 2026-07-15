@@ -156,6 +156,28 @@ async function streamAIResponse(
         await stream.writeSSE({ event: "tool-call", data: JSON.stringify(event) });
       }
 
+      if (part.type === "tool-result") {
+        const resultStr =
+          typeof part.output === "string" ? part.output : JSON.stringify(part.output);
+        
+        const tcPart = parts.find(
+          (p): p is Extract<MessagePart, { type: "tool-call" }> =>
+            p.type === "tool-call" && p.id === part.toolCallId,
+        );
+
+        if (tcPart) {
+          tcPart.result = resultStr;
+        }
+
+        const event: ChatStreamEvent = {
+          type: "tool-result",
+          toolCallId: part.toolCallId,
+          result: resultStr,
+        };
+
+        await stream.writeSSE({ event: "tool-result", data: JSON.stringify(event) });
+      }
+
       if (part.type === "error") {
         throw part.error;
       }
@@ -167,6 +189,14 @@ async function streamAIResponse(
     }
 
     const elapsedMs = Date.now() - startTime;
+    
+    const fullText = parts
+      .filter((p) => p.type === "text")
+      .map((p) => p.text)
+      .join("");
+    
+      const validatedParts: Prisma.InputJsonValue | undefined =
+      parts.length > 0 ? messagePartsSchema.parse(parts) : undefined;
 
     const assistantMessage = await db.message.create({
       data: {
@@ -175,6 +205,7 @@ async function streamAIResponse(
         status: MessageStatus.COMPLETE,
         model,
         content: fullText,
+        parts:validatedParts,
         mode,
         duration: Math.round(elapsedMs / 1000),
       },

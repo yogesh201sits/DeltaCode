@@ -5,6 +5,7 @@ import {
   type SupportedChatModelId,
   type SupportedProvider,
 } from "@deltacode/shared";
+import type { ProviderOptions } from "@ai-sdk/provider-utils";
 import type { LanguageModel } from "ai";
 
 type GroqModelId = Extract<SupportedChatModel, { provider: "groq" }>["id"];
@@ -13,8 +14,23 @@ export type ResolvedModel = {
   model: LanguageModel;
   provider: SupportedProvider;
   modelId: SupportedChatModelId;
+  providerOptions?: ProviderOptions;
 };
-
+const GROQ_PROVIDER_OPTIONS: Partial<Record<GroqModelId, ProviderOptions>> = {
+  "llama-3.3-70b-versatile": {},
+  "llama-3.1-8b-instant": {},
+  "deepseek-r1-distill-llama-70b": {
+     groq: {
+      reasoningFormat: "parsed",
+    },
+  },
+  "qwen/qwen3-32b": {
+    groq: {
+      reasoningEffort: "default",
+      reasoningFormat: "parsed", // or "hidden" | "raw"
+    },
+  },
+};
 function assertUnsupportedProvider(provider: never): never {
   throw new Error(`Unsupported provider: ${provider}`);
 };
