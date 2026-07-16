@@ -1,5 +1,5 @@
 {
-  "name": "nightcode",
+  "name": "deltacode",
   "version": "1.0.0",
   "_comment": "Root monorepo workspace. packages/cli depends on @deltacode/shared and may also use other workspace packages.",
   "workspaces": ["packages/*"],

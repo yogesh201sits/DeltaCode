@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@deltacode/database/client";
 import { Role, Mode, MessageStatus } from "@deltacode/database/enums";
 import { findSupportedChatModel } from "@deltacode/shared";
+import type{AuthenticatedEnv} from "../middleware/require-auth"
 
 const createSessionSchema = z.object({
   title: z.string(),
@@ -27,9 +28,12 @@ const createSessionValidator = zValidator(
   }
 });
 
-const app = new Hono()
+const app = new Hono<AuthenticatedEnv>()
   .get("/", async (c) => {
+    const userId = c.get("userId");
+
     const sessions = await db.session.findMany({
+      where: { userId },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -46,16 +50,22 @@ const app = new Hono()
 
     // MOCK: Uncomment to simulate session loading error
     // throw new HTTPException(
-    //   500, 
+    //   500,
     //   { message: "Mock error: session loading failed" }
     // )
 
     const id = c.req.param("id");
-    
-    const session = await db.session.findUnique({
-      where: { id },
+    const userId = c.get("userId");
+
+    const session = await db.session.findFirst({
+      where: {
+        id,
+        userId,
+      },
       include: {
-        messages: { orderBy: { createdAt: "asc" } },
+        messages: {
+          orderBy: { createdAt: "asc" },
+        },
       },
     });
 
@@ -66,13 +76,14 @@ const app = new Hono()
     return c.json(session);
   })
   .post("/", createSessionValidator, async (c) => {
+    const userId = c.get("userId");
     const { initialMessage, ...data } = c.req.valid("json");
 
     const session = await db.session.create({
       data: {
         ...data,
         cwd: data.cwd ?? process.cwd(),
-        userId: "mock-user",
+        userId,
         ...(initialMessage && {
           messages: {
             create: {
@@ -80,9 +91,11 @@ const app = new Hono()
               status: MessageStatus.COMPLETE,
             },
           },
-        })
+        }),
       },
-      include: { messages: true },
+      include: {
+        messages: true,
+      },
     });
 
     return c.json(session, 201);
