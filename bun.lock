@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "nightcode",
+      "name": "deltacode",
       "dependencies": {
         "@prisma/client": "^7.8.0",
       },
@@ -11,7 +11,7 @@
     "packages/cli": {
       "name": "@deltacode/cli",
       "bin": {
-        "nightcode": "./bin/nightcode",
+        "deltacode": "./bin/deltacode",
       },
       "dependencies": {
         "@ai-sdk/react": "^3.0.186",
