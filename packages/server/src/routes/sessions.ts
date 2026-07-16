@@ -50,17 +50,22 @@ const app = new Hono<AuthenticatedEnv>()
 
     // MOCK: Uncomment to simulate session loading error
     // throw new HTTPException(
-    //   500, 
+    //   500,
     //   { message: "Mock error: session loading failed" }
     // )
 
     const id = c.req.param("id");
     const userId = c.get("userId");
-    
-    const session = await db.session.findUnique({
-      where: { id, userId },
+
+    const session = await db.session.findFirst({
+      where: {
+        id,
+        userId,
+      },
       include: {
-        messages: { orderBy: { createdAt: "asc" } },
+        messages: {
+          orderBy: { createdAt: "asc" },
+        },
       },
     });
 
@@ -71,21 +76,13 @@ const app = new Hono<AuthenticatedEnv>()
     return c.json(session);
   })
   .post("/", createSessionValidator, async (c) => {
-    // MOCK: Uncomment to simulate slow session loading
-    // await new Promise((r) => setTimeout(r, 5000))
-
-    // MOCK: Uncomment to simulate session loading error
-    // throw new HTTPException(
-    //   500, 
-    //   { message: "Mock error: session loading failed" }
-    // )
-
     const userId = c.get("userId");
     const { initialMessage, ...data } = c.req.valid("json");
 
     const session = await db.session.create({
       data: {
         ...data,
+        cwd: data.cwd ?? process.cwd(),
         userId,
         ...(initialMessage && {
           messages: {
@@ -94,9 +91,11 @@ const app = new Hono<AuthenticatedEnv>()
               status: MessageStatus.COMPLETE,
             },
           },
-        })
+        }),
       },
-      include: { messages: true },
+      include: {
+        messages: true,
+      },
     });
 
     return c.json(session, 201);

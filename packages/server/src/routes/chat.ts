@@ -10,6 +10,7 @@ import type { Prisma } from "@deltacode/database";
 import { type ChatStreamEvent,toolCallArgsSchema,messagePartSchema,messagePartsSchema} from "@deltacode/shared";
 import type { MessagePart} from '@deltacode/shared';
 
+import type{ AuthenticatedEnv } from "../middleware/require-auth";
 import { isSupportedChatModel, resolveChatModel } from "../lib/models";
 import { buildSystemPrompt } from "../system-prompt";
 
@@ -249,12 +250,13 @@ async function streamAIResponse(
   }
 };
 
-const app = new Hono()
+const app = new Hono<AuthenticatedEnv>()
   .post("/:sessionId/resume", async (c) => {
     const sessionId = c.req.param("sessionId");
+    const userId = c.get("userId");
 
     const session = await db.session.findUnique({
-      where: { id: sessionId },
+      where: { id: sessionId, userId },
       include: { messages: { orderBy: { createdAt: "asc" } } },
     });
 
@@ -263,20 +265,30 @@ const app = new Hono()
     }
 
     const resumableMessage = getResumableUserMessage(session.messages);
+
     if (!resumableMessage) {
-      return c.json({ error: "Session has no pending user message to resume" }, 409);
+      return c.json(
+        { error: "Session has no pending user message to resume" },
+        409
+      );
     }
 
     if (!isSupportedChatModel(resumableMessage.model)) {
-      return c.json({ 
-        error: `Session uses unsupported model: ${resumableMessage.model}`
-      }, 409);
+      return c.json(
+        {
+          error: `Session uses unsupported model: ${resumableMessage.model}`,
+        },
+        409
+      );
     }
 
     if (activeResumeSessionIds.has(sessionId)) {
-      return c.json({ 
-        error: "Session already has an active resume"
-      }, 409);
+      return c.json(
+        {
+          error: "Session already has an active resume",
+        },
+        409
+      );
     }
 
     activeResumeSessionIds.add(sessionId);
@@ -307,13 +319,18 @@ const app = new Hono()
         },
         async (err, stream) => {
           activeResumeSessionIds.delete(sessionId);
+
           const message = err instanceof Error ? err.message : String(err);
-          const errorEvent: ChatStreamEvent = { type: "error", message };
-          await stream.writeSSE({ 
+          const errorEvent: ChatStreamEvent = {
+            type: "error",
+            message,
+          };
+
+          await stream.writeSSE({
             event: "error",
-            data: JSON.stringify(errorEvent)
+            data: JSON.stringify(errorEvent),
           });
-        },
+        }
       );
     } catch (error) {
       activeResumeSessionIds.delete(sessionId);
@@ -322,9 +339,10 @@ const app = new Hono()
   })
   .post("/:sessionId", submitValidator, async (c) => {
     const sessionId = c.req.param("sessionId");
+    const userId = c.get("userId");
 
     const session = await db.session.findUnique({
-      where: { id: sessionId },
+      where: { id: sessionId, userId },
       include: { messages: { orderBy: { createdAt: "asc" } } },
     });
 
@@ -346,11 +364,11 @@ const app = new Hono()
     });
 
     const history = buildConversationHistory([
-      ...session.messages, // TODO: limit to last 10, 5 messages?
-      { 
-        role: "USER" as const, 
-        content: data.content, 
-        status: MessageStatus.COMPLETE
+      ...session.messages,
+      {
+        role: "USER" as const,
+        content: data.content,
+        status: MessageStatus.COMPLETE,
       },
     ]);
 
@@ -374,8 +392,15 @@ const app = new Hono()
       },
       async (err, stream) => {
         const message = err instanceof Error ? err.message : String(err);
-        const errorEvent: ChatStreamEvent = { type: "error", message };
-        await stream.writeSSE({ event: "error", data: JSON.stringify(errorEvent) });
+        const errorEvent: ChatStreamEvent = {
+          type: "error",
+          message,
+        };
+
+        await stream.writeSSE({
+          event: "error",
+          data: JSON.stringify(errorEvent),
+        });
       }
     );
   });
