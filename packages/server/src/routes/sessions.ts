@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@deltacode/database/client";
 import { Role, Mode, MessageStatus } from "@deltacode/database/enums";
 import { findSupportedChatModel } from "@deltacode/shared";
+import type{AuthenticatedEnv} from "../middleware/require-auth"
 
 const createSessionSchema = z.object({
   title: z.string(),
@@ -27,9 +28,12 @@ const createSessionValidator = zValidator(
   }
 });
 
-const app = new Hono()
+const app = new Hono<AuthenticatedEnv>()
   .get("/", async (c) => {
+    const userId = c.get("userId");
+
     const sessions = await db.session.findMany({
+      where: { userId },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -51,9 +55,10 @@ const app = new Hono()
     // )
 
     const id = c.req.param("id");
+    const userId = c.get("userId");
     
     const session = await db.session.findUnique({
-      where: { id },
+      where: { id, userId },
       include: {
         messages: { orderBy: { createdAt: "asc" } },
       },
@@ -66,13 +71,22 @@ const app = new Hono()
     return c.json(session);
   })
   .post("/", createSessionValidator, async (c) => {
+    // MOCK: Uncomment to simulate slow session loading
+    // await new Promise((r) => setTimeout(r, 5000))
+
+    // MOCK: Uncomment to simulate session loading error
+    // throw new HTTPException(
+    //   500, 
+    //   { message: "Mock error: session loading failed" }
+    // )
+
+    const userId = c.get("userId");
     const { initialMessage, ...data } = c.req.valid("json");
 
     const session = await db.session.create({
       data: {
         ...data,
-        cwd: data.cwd ?? process.cwd(),
-        userId: "mock-user",
+        userId,
         ...(initialMessage && {
           messages: {
             create: {
