@@ -19,7 +19,8 @@ export function createTools(cwd: string, mode: Mode) {
     glob: createGlobTool(cwd),
     webSearch:createWebSearchTool(),
     docsUrlSearch:createFirecrawlSearchTool(),
-    webSrcap:createWebScrapeTool()
+    webSrcap:createWebScrapeTool(),
+    browser: createBrowserTool()
   };
 
   if (mode === "PLAN") {
@@ -31,6 +32,5 @@ export function createTools(cwd: string, mode: Mode) {
     writeFile: createWriteFileTool(cwd),
     editFile: createEditFileTool(cwd),
     bash: createBashTool(cwd),
-    browser: createBrowserTool(),
   };
 };
