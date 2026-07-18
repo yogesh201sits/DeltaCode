@@ -9,6 +9,7 @@ import { createBashTool } from "./bash";
 import { createWebSearchTool } from "./web-search";
 import { createWebScrapeTool } from "./crawl";
 import { createFirecrawlSearchTool } from "./crawl";
+import { createBrowserTool } from "./browser";
 
 export function createTools(cwd: string, mode: Mode) {
   const readOnlyTools = {
@@ -30,5 +31,6 @@ export function createTools(cwd: string, mode: Mode) {
     writeFile: createWriteFileTool(cwd),
     editFile: createEditFileTool(cwd),
     bash: createBashTool(cwd),
+    browser: createBrowserTool(),
   };
 };
