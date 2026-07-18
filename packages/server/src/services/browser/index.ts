@@ -1,9 +1,21 @@
-import { browserManager } from "./browser-manager";
+import { chromium } from "playwright";
 
-const page = await browserManager.getPage();
+async function main() {
+  console.log("Before launch");
 
-await page.goto("https://example.com");
+  const browser = await chromium.launch({
+    headless: false,
+  });
 
-console.log(await page.title());
+  console.log("After launch");
 
-await browserManager.close();
+  const page = await browser.newPage();
+
+  await page.goto("https://google.com");
+
+  console.log(await page.title());
+
+  await browser.close();
+}
+
+main().catch(console.error);

@@ -12,19 +12,27 @@ class BrowserManager {
    * Launch the browser if it isn't already running.
    */
   async launch() {
-    if (this.browser) {
-      return;
-    }
+  console.log("launch() called");
 
-    this.browser = await chromium.launch({
-      headless: false, // Change to true in production
-    });
-
-    this.context = await this.browser.newContext();
-
-    this.page = await this.context.newPage();
+  if (this.browser) {
+    console.log("browser already exists");
+    return;
   }
 
+  console.log("Launching Chromium...");
+
+  this.browser = await chromium.launch({
+    headless: false,
+  });
+
+  console.log("Chromium launched");
+
+  this.context = await this.browser.newContext();
+  console.log("Context created");
+
+  this.page = await this.context.newPage();
+  console.log("Page created");
+}
   /**
    * Returns the current page.
    * Automatically launches the browser if needed.
