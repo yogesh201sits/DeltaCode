@@ -25,6 +25,31 @@ export type BrowserAction =
       selector: string;
     }
   | {
+      type: "hover";
+      selector: string;
+    }
+  | {
+      type: "scroll";
+      selector: string;
+    }
+  | {
+      type: "waitForSelector";
+      selector: string;
+      timeout?: number;
+    }
+  | {
       type: "screenshot";
-      path?: string;
-    };
+      fullPage?: boolean;
+    }
+  | {
+    type: "evaluate";
+    expression: string;
+    }
+
+
+export interface BrowserActionResult {
+  action: BrowserAction["type"];
+  success: boolean;
+  data?: unknown;
+  error?: string;
+}
