@@ -32,9 +32,6 @@ type PartGroup = {
 
 type ParsedMarkdown = ReactNode;
 
-// type ParsedMarkdown = ReactNode;
-
-
 export function parseMarkdown(text: string): ParsedMarkdown {
   if (!text) {
     return <text />;
@@ -113,7 +110,7 @@ export function parseMarkdown(text: string): ParsedMarkdown {
             parts.push(
               <text
                 key={`italic-${lineIndex}-${partIndex++}`}
-                attributes={TextAttributes.DIM}
+                attributes={TextAttributes.ITALIC}
               >
                 {(match as RegExpMatchArray)[1]}
               </text>
@@ -122,7 +119,6 @@ export function parseMarkdown(text: string): ParsedMarkdown {
             parts.push(
               <text
                 key={`code-${lineIndex}-${partIndex++}`}
-                fg="gray"
               >
                 {(match as RegExpMatchArray)[1]}
               </text>
