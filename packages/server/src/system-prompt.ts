@@ -43,7 +43,8 @@ export function buildSystemPrompt({ cwd, mode }: SystemPromptParams): string {
     - **listDirectory** — List entries in a directory
     - **glob** — Find files matching a pattern (e.g. "**/*.ts")
     - **grep** — Search file contents with regex
-
+    - **docsUrlSearch** — used to find relevant urls on webs
+    - **webSrcap** — can scrape urls on web
     ### Rules
     1. **Be decisive.** Use glob/grep to find what's relevant, then read only those files. Don't read every file in the project.
     2. **Never re-read files you already read** in this conversation.

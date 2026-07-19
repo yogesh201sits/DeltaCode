@@ -9,6 +9,7 @@ import { createBashTool } from "./bash";
 import { createWebSearchTool } from "./web-search";
 import { createWebScrapeTool } from "./crawl";
 import { createFirecrawlSearchTool } from "./crawl";
+import { createBrowserTool } from "./browser";
 
 export function createTools(cwd: string, mode: Mode) {
   const readOnlyTools = {
@@ -18,7 +19,8 @@ export function createTools(cwd: string, mode: Mode) {
     glob: createGlobTool(cwd),
     webSearch:createWebSearchTool(),
     docsUrlSearch:createFirecrawlSearchTool(),
-    webSrcap:createWebScrapeTool()
+    webSrcap:createWebScrapeTool(),
+    browser: createBrowserTool()
   };
 
   if (mode === "PLAN") {

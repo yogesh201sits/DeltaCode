@@ -7,7 +7,7 @@ import sessions from "./routes/sessions";
 import chat from "./routes/chat";
 import auth from "./routes/auth";
 
-const app = new Hono();
+export const app = new Hono();
 
 app.onError((error, c) => {
   if (error instanceof HTTPException) {

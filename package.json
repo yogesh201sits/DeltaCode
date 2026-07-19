@@ -8,6 +8,7 @@
   },
    "scripts": {
     "dev:cli": "bun run --watch packages/cli/src/index.tsx",
-    "dev:server": "bun run --hot packages/server/src/index.ts"
+    "dev:server": "bun run packages/server/src/index.ts",
+    "dev:server1": "bunx tsx watch packages/server/src/index2.ts"
   }
 }

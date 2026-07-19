@@ -1,4 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
+import "dotenv/config";
 
 if (!process.env.CLERK_SECRET_KEY) {
   throw new Error("CLERK_SECRET_KEY environment variable is required");
