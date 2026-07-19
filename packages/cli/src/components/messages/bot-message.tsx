@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EmptyBorder } from "../border";
 import { useTheme } from "../../providers/theme";
 import type { ClientMessagePart,ClientToolCallPart } from "../../hooks/use-chat";
@@ -28,6 +29,118 @@ type PartGroup = {
   parts: ClientMessagePart[];
   key: string;
 };
+
+type ParsedMarkdown = ReactNode;
+
+export function parseMarkdown(text: string): ParsedMarkdown {
+  if (!text) {
+    return <text />;
+  }
+
+  const lines = text.split(/\r?\n/);
+
+  return (
+    <box flexDirection="column" width="100%">
+      {lines.map((line, lineIndex) => {
+        if (line.trim() === "") {
+          return <box key={`empty-${lineIndex}`} height={1} />;
+        }
+
+        if (line.startsWith("# ")) {
+          return (
+            <box key={`heading-${lineIndex}`} flexDirection="row">
+              <text attributes={TextAttributes.BOLD}>
+                {line.slice(2)}
+              </text>
+            </box>
+          );
+        }
+
+        const parts: ReactNode[] = [];
+        let remaining = line;
+        let partIndex = 0;
+
+        while (remaining.length > 0) {
+          const bold = remaining.match(/\*\*(.+?)\*\*/);
+          const italic =
+            remaining.match(/\*(.+?)\*/) ??
+            remaining.match(/_(.+?)_/);
+          const code = remaining.match(/`([^`]+)`/);
+
+          const matches = [
+            code && { ...code, type: "code" as const },
+            bold && { ...bold, type: "bold" as const },
+            italic && { ...italic, type: "italic" as const },
+          ].filter(Boolean);
+
+          if (matches.length === 0) {
+            parts.push(
+              <text key={`plain-${lineIndex}-${partIndex++}`}>
+                {remaining}
+              </text>
+            );
+            break;
+          }
+
+          matches.sort(
+            (a, b) => (a!.index ?? 0) - (b!.index ?? 0)
+          );
+
+          const match = matches[0]!;
+          const index = match.index ?? 0;
+
+          if (index > 0) {
+            parts.push(
+              <text key={`plain-${lineIndex}-${partIndex++}`}>
+                {remaining.slice(0, index)}
+              </text>
+            );
+          }
+
+          if (match.type === "bold") {
+            parts.push(
+              <text
+                key={`bold-${lineIndex}-${partIndex++}`}
+                attributes={TextAttributes.BOLD}
+              >
+                {(match as RegExpMatchArray)[1]}
+              </text>
+            );
+          } else if (match.type === "italic") {
+            parts.push(
+              <text
+                key={`italic-${lineIndex}-${partIndex++}`}
+                attributes={TextAttributes.ITALIC}
+              >
+                {(match as RegExpMatchArray)[1]}
+              </text>
+            );
+          } else {
+            parts.push(
+              <text
+                key={`code-${lineIndex}-${partIndex++}`}
+              >
+                {(match as RegExpMatchArray)[1]}
+              </text>
+            );
+          }
+
+          remaining = remaining.slice(index + match[0].length);
+        }
+
+        return (
+          <box
+            key={`line-${lineIndex}`}
+            flexDirection="row"
+            flexWrap="wrap"
+          >
+            {parts}
+          </box>
+        );
+      })}
+    </box>
+  );
+}
 
 function groupConsecutiveParts(parts: ClientMessagePart[]): PartGroup[] {
   const groups: PartGroup[] = [];
@@ -106,9 +219,17 @@ export function BotMessage({
             }
 
             if (part.type === "text") {
+              if (streaming) {
+                return (
+                  <box key={`text-${j}`} paddingX={3} width="100%">
+                    <text>{part.text}</text>
+                  </box>
+                );
+              }
+
               return (
                 <box key={`text-${j}`} paddingX={3} width="100%">
-                  <text>{part.text}</text>
+                  {parseMarkdown(part.text)}
                 </box>
               );
             }
