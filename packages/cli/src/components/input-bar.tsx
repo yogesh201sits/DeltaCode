@@ -601,7 +601,7 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
             }
             keyBindings={TEXTAREA_KEY_BINDINGS}
             onContentChange={handleTextareaContentChange}
-            placeholder={`Ask anything... "Fix a bug in the database"`}
+            placeholder={`Ask anything...`}
           />
           <StatusBar />
         </box>

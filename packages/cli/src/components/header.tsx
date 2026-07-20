@@ -7,8 +7,8 @@ export function Header() {
         gap={1}
         alignItems="center"
       >
-        <ascii-font font="tiny" text="Delta" color="gray" />
-        <ascii-font font="tiny" text="Code"  />
+        <ascii-font font="block" text="Delta" color="gray" />
+        <ascii-font font="block" text="Code"  />
       </box>
     </box>
   );
